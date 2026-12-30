@@ -102,6 +102,63 @@ test("every extracted audit returns schema-valid evidence without changing a tar
   assert(!fs.existsSync(path.join(target, "TARGET_RAN")));
 });
 
+test("packaged Git evidence contains concrete values and distinguishes unavailable data", () => {
+  const target = path.join(temporary, "identity fixture");
+  fs.mkdirSync(target);
+  fs.writeFileSync(path.join(target, "README.md"), "fixture\n");
+  const git = (...args) => {
+    const result = spawnSync("git", ["-c", "commit.gpgsign=false", "-c", "maintenance.auto=false", "-c", "gc.auto=0", ...args], { cwd: target, encoding: "utf8" });
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout.trim();
+  };
+  const report = command => {
+    const output = run(command, target);
+    assert.equal(output.status, 0, output.stderr);
+    const result = JSON.parse(output.stdout);
+    assert.deepEqual(validateCliResult(schema, result, "0.2.21"), []);
+    return result;
+  };
+  const nonGit = report("repo-map");
+  assert.equal(nonGit.details.git.isGitRepo, false);
+  assert.equal(nonGit.details.git.hasUncommittedChanges, null);
+  git("init", "--quiet", "-b", "fixture-identity");
+  const unborn = report("repo-map");
+  assert.equal(unborn.status, "partial");
+  assert.equal(unborn.details.git.head, null);
+  assert.equal(unborn.details.git.branch, "fixture-identity");
+  const unbornHandoff = report("github-handoff");
+  assert.equal(unbornHandoff.status, "partial");
+  assert.equal(unbornHandoff.details.git.head, null);
+  git("add", "README.md");
+  git("-c", "user.name=Plugin Test", "-c", "user.email=plugin-test@example.invalid", "commit", "--quiet", "-m", "Identity fixture");
+  git("tag", "fixture-tag");
+  git("remote", "add", "origin", "https://example.invalid/fixture-url-must-not-be-reported");
+  const head = git("rev-parse", "HEAD");
+  const gitRoot = git("rev-parse", "--show-toplevel");
+  fs.appendFileSync(path.join(target, "README.md"), "dirty\n");
+  fs.writeFileSync(path.join(target, "new.txt"), "untracked\n");
+  const before = snapshot(target);
+  for (const command of ["repo-map", "github-handoff"]) {
+    const result = report(command);
+    assert.equal(result.status, "complete");
+    const identity = result.details.git;
+    assert.equal(identity.isGitRepo, true);
+    assert.equal(identity.root, gitRoot);
+    assert.equal(identity.branch, "fixture-identity");
+    assert.equal(identity.head, head);
+    assert.match(identity.branchState, /fixture-identity/);
+    assert.deepEqual(identity.remoteNames, ["origin"]);
+    assert.equal(identity.hasUncommittedChanges, true);
+    assert.doesNotMatch(JSON.stringify(result), /fixture-url-must-not-be-reported/);
+    if (command === "github-handoff") {
+      assert.deepEqual(identity.tagsAtHead, ["fixture-tag"]);
+      assert.equal(result.details.changeSummary.modified, 1);
+      assert.equal(result.details.changeSummary.untracked, 1);
+    }
+  }
+  assert.deepEqual(snapshot(target), before);
+});
+
 test("packaged metadata preserves narrowing project-adapter validation", () => {
   const target = path.join(root, "tests/fixtures/route-trace/adapter-project");
   const output = run("route-trace", target);
