@@ -114,7 +114,14 @@ for that host acceptance or OpenAI review. Inspect existing submissions before
 creating a duplicate, preserve any active review, and record the plugin/package ID
 and displayed status after submission. Publish only the approved package.
 
-## Portal and CI receipt
+## Portal update • 30 December 2026
+
+The [public listing](https://chatgpt.com/plugins/plugins_6ace441e8acc819180f97de4e6600421)
+was confirmed in the publisher dashboard for version 0.2.20. See
+[customer acceptance](customer-acceptance.md). The archived October draft state
+below has been superseded. It does not block this release.
+
+## Historical portal and CI receipt • October 2026
 
 The nine OS/Node matrix jobs and the full release workflow passed at source commit
 `f6e873449402a0432eec6e02bdb9c47397947542`:

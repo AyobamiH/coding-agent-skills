@@ -6,8 +6,11 @@ commit `1d17b28db96c9466d2ae41519e7992a71cc06868`. The evidence-only merge
 `975c0a2830db08521ec422e70c74944b3dd245dd` is the upstream base.
 The 0.2.20 plugin ZIP reproduced the [recorded hash](plugin-v0.2.20.md).
 OpenAI acknowledged receipt on 16 December and approval on 17 December.
-The October intake pause no longer describes that submission. The approval email
-does not establish the exact ZIP hash, publication or installation.
+The October intake pause no longer describes that submission. On 30 December the authenticated publisher overview showed
+[0.2.20](https://chatgpt.com/plugins/plugins_6ace441e8acc819180f97de4e6600421)
+as Published and Listed publicly, with eight skills, zero MCP servers and no
+outstanding findings. All eight had recorded invocations. There was no complete
+retention cohort. The overview does not establish the exact uploaded ZIP hash.
 
 ## Controlled use
 
@@ -47,5 +50,5 @@ health was tested. Terminating the audit before output left no completed report
 and rerunning produced valid JSON.
 
 Claim reconciliation classified the recorded npm release as confirmed, the
-October review blocker as stale and public listing as unverifiable. These
+October review blocker as stale and public listing as confirmed by the dashboard. These
 controlled exercises do not demonstrate external adoption, retention or demand.

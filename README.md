@@ -2,6 +2,11 @@
 
 Shared, versioned workflows for evidence-driven coding agents.
 
+[Open Coding Agent Skills in ChatGPT](https://chatgpt.com/plugins/plugins_6ace441e8acc819180f97de4e6600421)
+for the eight read-only workflows. Select an accessible checkout and try
+“Map this repository and show the files you used as evidence.” Check the
+installed version before relying on a fix described in the changelog.
+
 ## First use
 
 With Node.js 20+ and Git installed, run these commands from outside the target.

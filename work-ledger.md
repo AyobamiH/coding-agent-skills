@@ -38,8 +38,8 @@ GitHub Release from npm publication.
 
 Validate the 0.2.21 candidate against both distributions before any publication.
 The October portal record is historical. OpenAI received 0.2.20 on 16 December
-and approved it on 17 December 2026. Public listing, installed host execution and
-approval of any subsequent archive remain separate gates. Preserve the original
+and approved it on 17 December 2026. The publisher dashboard confirmed public listing on 30 December.
+Installed host execution and approval of any subsequent archive remain separate gates. Preserve the original
 submission and verify its identity before acting. See [acceptance evidence](docs/release/customer-acceptance.md).
 
 ## Allowed Next Actions
