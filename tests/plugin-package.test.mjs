@@ -84,7 +84,7 @@ test("every extracted audit returns schema-valid evidence without changing a tar
   fs.writeFileSync(path.join(target, ".env"), `TOKEN=${sentinel}\n`);
   assert.equal(spawnSync("git", ["init", "--quiet"], { cwd: target }).status, 0);
   assert.equal(spawnSync("git", ["-c", "user.name=Plugin Test", "-c", "user.email=plugin-test@example.invalid",
-    "-c", "commit.gpgsign=false", "commit", "--allow-empty", "--quiet", "-m", "Disposable acceptance fixture"], { cwd: target }).status, 0);
+    "-c", "commit.gpgsign=false", "-c", "maintenance.auto=false", "-c", "gc.auto=0", "commit", "--allow-empty", "--quiet", "-m", "Disposable acceptance fixture"], { cwd: target }).status, 0);
   const before = snapshot(target);
   for (const command of PLUGIN_SKILLS) {
     const output = run(command, target);
