@@ -2,6 +2,35 @@
 
 Shared, versioned workflows for evidence-driven coding agents.
 
+## First use
+
+With Node.js 20+ and Git installed, run these commands from outside the target.
+Replace the example path with one explicit, accessible checkout.
+
+```sh
+npm install -g coding-agent-skills
+coding-agent-skills --help
+coding-agent-skills validate-pack
+coding-agent-skills repo-map "/path/to/checkout" --json
+coding-agent-skills audit "/path/to/checkout" --json
+```
+
+Read `status`, `skipped` and `notVerified` before interpreting findings. A
+successful process may return partial evidence. Compare the same command on the
+same checkout after a separately authorised correction. For example, use
+`env-audit` to trace variable names to source and documentation. Confirm missing
+documentation manually and rerun to verify that a reference was added.
+
+The eight commands in `audit` also run separately. The four remaining skills
+(`build-verify`, `git-preflight`, `runtime-truth`, `llm-drift-control`) are
+agent procedures. Give your agent the relevant `SKILL.md` and evidence template
+under `$(npm root -g)/coding-agent-skills/skills/<skill>/`. They have no CLI
+subcommand. Only build verification may run reviewed, authorised local checks.
+The package version and the shared skill contract version are independent.
+
+To upgrade use `npm install -g coding-agent-skills@latest` and validate again.
+To remove use `npm uninstall -g coding-agent-skills`.
+
 The versioned skill pack contains:
 
 - Shared evidence-pack contract.

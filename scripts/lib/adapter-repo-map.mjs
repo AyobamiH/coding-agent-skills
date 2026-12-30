@@ -201,14 +201,14 @@ function gitSummary(projectRoot) {
     warnings: [],
   };
 
-  const revParse = spawnSync("git", ["rev-parse", "--show-toplevel"], {
+  const revParse = spawnSync("git", ["--no-optional-locks", "-c", "core.fsmonitor=false", "rev-parse", "--show-toplevel"], {
     cwd: projectRoot,
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
   });
   if (revParse.status === 0) summary.root = revParse.stdout.trim();
 
-  const status = spawnSync("git", ["status", "--short", "--branch"], {
+  const status = spawnSync("git", ["--no-optional-locks", "-c", "core.fsmonitor=false", "status", "--short", "--branch"], {
     cwd: projectRoot,
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],

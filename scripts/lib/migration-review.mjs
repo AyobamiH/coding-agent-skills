@@ -7,7 +7,7 @@ import {
   ADAPTER_MANIFEST_FILENAME,
   readSafeJsonFile,
 } from "./adapter-discovery.mjs";
-import { PILOT_VERSION } from "./pack-rules.mjs";
+import { staticScanStatus, PILOT_VERSION } from "./pack-rules.mjs";
 import {
   readProjectAdapterDeclaration,
   validateProjectAdapters,
@@ -139,13 +139,13 @@ function gitSummary(projectRoot) {
     hasUncommittedChanges: false,
     warnings: [],
   };
-  const revParse = spawnSync("git", ["rev-parse", "--show-toplevel"], {
+  const revParse = spawnSync("git", ["--no-optional-locks", "-c", "core.fsmonitor=false", "rev-parse", "--show-toplevel"], {
     cwd: projectRoot,
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
   });
   if (revParse.status === 0) summary.root = revParse.stdout.trim();
-  const status = spawnSync("git", ["status", "--short", "--branch"], {
+  const status = spawnSync("git", ["--no-optional-locks", "-c", "core.fsmonitor=false", "status", "--short", "--branch"], {
     cwd: projectRoot,
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
@@ -261,10 +261,14 @@ function scopeFromAdapter(context) {
   };
 }
 
+// Limit Python reads to revision modules. Never import or run them.
+const alembicRevision = /(?:^|\/)alembic\/versions\/(?!__init__\.py$)[^/]+\.py$/i;
+
 function candidateFile(relativePath) {
   const normalized = toPosix(relativePath);
   const basename = path.posix.basename(normalized).toLowerCase();
   return (
+    alembicRevision.test(normalized) ||
     TEXT_EXTENSIONS.has(path.extname(basename)) ||
     MIGRATION_CONFIG_BASENAMES.has(basename) ||
     /(?:^|\/)(?:migrations?|schema|db|database|prisma|drizzle|supabase)(?:\/|$)/i.test(normalized)
@@ -303,13 +307,26 @@ function walkPath(projectRoot, absolute, ignoredPaths, files, skipped) {
     skipped.push({ path: relative, reason: "secret-bearing path excluded" });
     return;
   }
-  const stat = fs.lstatSync(absolute);
+  let stat;
+  try {
+    stat = fs.lstatSync(absolute);
+  } catch {
+    skipped.push({ path: relative, reason: "unreadable path" });
+    return;
+  }
   if (stat.isSymbolicLink()) {
     skipped.push({ path: relative, reason: "symbolic link skipped" });
     return;
   }
   if (stat.isDirectory()) {
-    for (const entry of fs.readdirSync(absolute)) {
+    let entries;
+    try {
+      entries = fs.readdirSync(absolute);
+    } catch {
+      skipped.push({ path: relative, reason: "unreadable directory" });
+      return;
+    }
+    for (const entry of entries) {
       walkPath(projectRoot, path.join(absolute, entry), ignoredPaths, files, skipped);
     }
     return;
@@ -332,6 +349,9 @@ function detectMigrationFile(relativePath, text) {
   const lower = text.toLowerCase();
   const reasons = [];
   if (/(?:^|\/)migrations?(?:\/|$)/i.test(normalized)) reasons.push("migration-directory");
+  if (alembicRevision.test(normalized) && /^(?:revision(?:\s*:[^=\n]+)?\s*=|def\s+upgrade\s*\()/m.test(text)) {
+    reasons.push("alembic-revision");
+  }
   if (basename === "migration.sql") reasons.push("canonical-migration-sql");
   if (/^\d{8,}[_-]/.test(basename) || /^\d{4}[_-]\d{2}[_-]\d{2}/.test(basename)) {
     reasons.push("timestamped-migration-file");
@@ -513,7 +533,7 @@ export function buildMigrationReviewReport(projectRootInput, options = {}) {
   const collected = collectFiles(projectRoot, scope.scopePaths, scope.ignoredPaths);
   const scanned = scanMigrations(projectRoot, collected.files);
   return {
-    status: "complete",
+    status: staticScanStatus(collected, scanned),
     coreVersion: PILOT_VERSION,
     projectRoot,
     adapter: context,

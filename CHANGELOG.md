@@ -4,6 +4,13 @@ All notable changes follow [Semantic Versioning](docs/versioning/README.md).
 
 ## [Unreleased]
 
+### 0.2.21 candidate
+
+- Trace route registrations by source offset to separate repeated declarations from overlapping heuristics.
+- Recognise conventional Alembic revision modules without importing Python.
+- Return partial evidence for scan gaps and malformed package scripts. Avoid optional Git index writes.
+- Clarify CLI and agent-only usage. Keep fixture maintenance outside snapshot comparisons.
+
 - Add a reproducible OpenAI Plugins Directory package for the eight read-only
   audits, with the 0.2.20 runner, skill references, icons and per-file checksums.
 - Add extracted-package acceptance coverage and a Linux/macOS/Windows matrix on

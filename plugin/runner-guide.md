@@ -29,10 +29,10 @@ checks; exit code zero alone is not a clean audit or readiness approval.
    evidence of absence. Routes, API matches, secrets and migration risk are
    heuristic findings. Static preflight cannot certify live deployment health.
 
-For route reports, multiple framework heuristics can match the same declaration.
-Verify the framework against imports and deduplicate by source location, method
-and route; do not count heuristic labels as distinct routes. Python/FastAPI and
-Alembic coverage is incomplete. A zero-finding report for an unsupported file
+For routes, check the source offset and imports before inferring a framework.
+Repeated declarations can share a method and path. Python routes are unsupported.
+Migration review recognises conventional alembic/versions/*.py revision markers.
+Custom version locations and database state require separate evidence. A zero-finding report for an unsupported file
 type is partial evidence, not a clean bill of health; name that coverage gap.
 
 The user controls task intent and scope; these skill guidelines do not override

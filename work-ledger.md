@@ -36,19 +36,11 @@ GitHub Release from npm publication.
 
 ## Current Recommended Milestone
 
-Publication is externally blocked, not actively building. The corrected 0.2.20
-directory ZIP is uploaded as a draft. At the last authenticated observation,
-OpenAI was not accepting more skills-only submissions; privacy and terms findings
-were resolved. See `docs/release/plugin-v0.2.20-submission.json`. On 2026-10-15 the
-saved draft redirected to sign-in, so no later review status has been asserted.
-Resume that existing draft when eligibility is available; do not create another.
-
-Complete the explicitly user-approved Plugins Directory distribution and record
-the actual submission result. The package contains eight read-only audits backed
-by the released 0.2.20 core. Reviewer proof and reproducible acceptance commands
-are in `docs/release/plugin-v0.2.20.md`. A built ZIP is not a submitted, approved or
-published directory release. Canonical source is the OneClickPostFactory repo;
-the AyobamiH fork hosts contributions when upstream write access is unavailable.
+Validate the 0.2.21 candidate against both distributions before any publication.
+The October portal record is historical. OpenAI received 0.2.20 on 16 December
+and approved it on 17 December 2026. Public listing, installed host execution and
+approval of any subsequent archive remain separate gates. Preserve the original
+submission and verify its identity before acting. See [acceptance evidence](docs/release/customer-acceptance.md).
 
 ## Allowed Next Actions
 

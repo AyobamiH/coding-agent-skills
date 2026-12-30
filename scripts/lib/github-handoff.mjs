@@ -74,14 +74,14 @@ function secretBearingPath(relativePath) {
 }
 
 function runGit(projectRoot, args) {
-  const result = spawnSync("git", args, {
+  const result = spawnSync("git", ["--no-optional-locks", "-c", "core.fsmonitor=false", ...args], {
     cwd: projectRoot,
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
   });
   return {
     ok: result.status === 0,
-    stdout: result.stdout.trim(),
+    stdout: result.stdout?.trim() ?? "",
   };
 }
 
@@ -343,7 +343,7 @@ export function buildGithubHandoffReport(projectRootInput, options = {}) {
 
   return {
     ...base,
-    status: "complete",
+    status: git.head && git.branchState ? "complete" : "partial",
     ignoredPaths: evidence.ignoredPaths,
     requiredEvidence: evidence.requiredEvidence,
     changedFiles: git.changedFiles,

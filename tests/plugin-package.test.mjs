@@ -92,7 +92,7 @@ test("every extracted audit returns schema-valid evidence without changing a tar
     assert(!output.stdout.includes(sentinel));
     const result = JSON.parse(output.stdout);
     assert.deepEqual(validateValue(schema, result), [], command);
-    assert.deepEqual(validateCliResult(schema, result, "0.2.20"), [], command);
+    assert.deepEqual(validateCliResult(schema, result, "0.2.21"), [], command);
     assert.equal(result.command, command);
     assert.equal(result.changedState, false);
     assert.equal(result.safety.targetCommandsRun, false);
@@ -109,7 +109,7 @@ test("packaged metadata preserves narrowing project-adapter validation", () => {
   const result = JSON.parse(output.stdout);
   assert.equal(result.adapter.present, true);
   assert.equal(result.adapter.enabled, true);
-  assert.deepEqual(validateCliResult(schema, result, "0.2.20"), []);
+  assert.deepEqual(validateCliResult(schema, result, "0.2.21"), []);
 });
 
 test("runner fails closed on missing, file, relative, extra and unsupported inputs", () => {

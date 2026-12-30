@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "coding-agent-skills",
-  "version": "0.2.20",
+  "version": "0.2.21",
   "description": "Inspect source repositories with eight evidence-backed, read-only coding audits.",
   "author": { "name": "ayobamih", "url": "https://github.com/AyobamiH" },
   "homepage": "https://github.com/OneClickPostFactory/coding-agent-skills",
