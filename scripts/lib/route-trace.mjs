@@ -719,8 +719,8 @@ export function renderRouteTraceReport(report) {
     "",
     "## Adapter Scope",
     `- Adapter present: ${report.adapter.present ? "yes" : "no"}`,
-    `- Route-trace enabled: ${report.adapter.enabled ? "yes" : "no"}`,
-    `- Mode: ${report.adapter.mode}`,
+    `- Route-trace enabled: ${!report.adapter.present ? "yes (generic scan)" : report.adapter.enabled ? "yes" : "no"}`,
+    `- Mode: ${!report.adapter.present ? "generic-static" : report.adapter.mode}`,
   ];
 
   if (report.adapter.declarationPath) {

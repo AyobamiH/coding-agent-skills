@@ -565,7 +565,7 @@ export function renderEnvAuditReport(report) {
     "## Adapter Scope",
     `- Adapter present: ${report.adapter.present ? "yes" : "no"}`,
     `- Env-audit enabled: ${!report.adapter.present ? "yes (generic scan)" : report.adapter.enabled ? "yes" : "no"}`,
-    `- Mode: ${report.adapter.mode}`,
+    `- Mode: ${!report.adapter.present ? "generic-static" : report.adapter.mode}`,
     "",
     "## Scope Paths",
     ...(report.scopePaths.length ? report.scopePaths.map((item) => `- ${item}`) : ["- none"]),

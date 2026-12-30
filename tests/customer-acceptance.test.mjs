@@ -61,3 +61,22 @@ test("incomplete evidence cannot claim a complete scan", t => {
     assert.match(JSON.stringify(result), /unreadable directory/);
   } finally { fs.chmodSync(locked, 0o700); }
 });
+
+test("separate Alembic operations from JSX props and label rollback evidence", t => {
+  const root = project(t);
+  fs.mkdirSync(path.join(root, "alembic/versions"), {recursive:true});
+  fs.writeFileSync(path.join(root, "alembic/versions/a.py"),
+    "def upgrade():\n    op.drop_column('t','c')\ndef downgrade():\n    op.drop_table('t')\n");
+  fs.writeFileSync(path.join(root, "alembic.ini"), "SYNTHETIC_CONFIG=UNPRINTED");
+  fs.writeFileSync(path.join(root, "models.py"), "from sqlmodel import SQLModel\nclass T(SQLModel, table=True): pass");
+  fs.writeFileSync(path.join(root, "ui.tsx"), "<Title truncate width={3} />");
+  fs.writeFileSync(path.join(root, "reset.sql"), "TRUNCATE TABLE audit_log;");
+  const result = run("migration-review", root);
+  const findings = result.findings.join("\n");
+  assert.match(findings, /drop-column \(upgrade, line 2\)/);
+  assert.match(findings, /drop-table \(downgrade, line 4\)/);
+  assert.match(findings, /reset.sql: truncate-table/);
+  assert.match(findings, /sqlmodel-table/);
+  assert.match(findings, /alembic-config-filename/);
+  assert.doesNotMatch(findings, /ui.tsx|UNPRINTED/);
+});

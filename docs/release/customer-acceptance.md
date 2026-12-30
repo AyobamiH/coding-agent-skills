@@ -52,3 +52,11 @@ and rerunning produced valid JSON.
 Claim reconciliation classified the recorded npm release as confirmed, the
 October review blocker as stale and public listing as confirmed by the dashboard. These
 controlled exercises do not demonstrate external adoption, retention or demand.
+
+A second review caught three JSX truncate properties misclassified as SQL
+and missed Alembic operations. After correction the same FastAPI sample
+reported zero JSX truncations, three upgrade and three downgrade column drops,
+two downgrade table drops and one file with raw updates. The conventional
+SQLModel table module and Alembic configuration filename were identified.
+Configuration contents are unnecessary for that filename check. The static
+patterns do not resolve aliases, custom migration layouts or dynamic operations.
